@@ -1,10 +1,10 @@
 # FFmpeg, Auto-Editor, and Whisper workflow
 
-Use this workflow for a screen-recorded coding tutorial. Work from the original source at every stage; never cut an existing export. Each invocation must build a fresh candidate audit, cut manifest, and render from that source. A prior export, transcript, manifest, or matching source hash may be used only as comparison evidence; never reuse it as the final deliverable unless the user explicitly asks to resume or review that exact edit.
+Use this workflow for a screen-recorded coding tutorial. Work from the original source at every stage; never cut an existing export.
 
 ## 1. Preflight and tools
 
-Set paths rather than relying on a working-directory convention. Create one explicit target folder and write every derived artifact there; do not put outputs beside the source recording. If the requested target already contains an edit, create a new uniquely named target unless the user explicitly asks to resume it:
+Set paths rather than relying on a working-directory convention. Create one explicit target folder and write every derived artifact there; do not put outputs beside the source recording:
 
 ```zsh
 video="/absolute/path/recording.mp4"
@@ -28,22 +28,17 @@ If Auto-Editor or Whisper fails, inspect the failure before proceeding: binary l
 
 ## 2. Transcribe and detect pause candidates
 
-Resolve the skill-owned binary and model before creating the transcript. On first use, ask the user before running `scripts/setup-whisper.sh`, which downloads the model and builds a pinned Metal-enabled Whisper.cpp under the skill's `.tools/` directory. Later runs must use `scripts/resolve-whisper.sh`; never use `whisper-cli` from `PATH`, infer tools from the current folder, or copy/download a model into the edit target. Record the resolved paths in `$work/tooling.txt`.
-
 Create a mono 16 kHz WAV for Whisper.cpp:
 
 ```zsh
-eval "$(/absolute/path/to/video-tutorial-editing/scripts/resolve-whisper.sh)"
-print -r -- "whisper_cli=$WHISPER_CLI\nwhisper_model=$WHISPER_MODEL" > "$work/tooling.txt"
-
 ffmpeg -y -hide_banner -i "$video" -map 0:a:0 -ac 1 -ar 16000 \
   -c:a pcm_s16le "$work/whisper.wav"
 
-"$WHISPER_CLI" -m "$WHISPER_MODEL" -f "$work/whisper.wav" \
+whisper-cli -m /absolute/path/ggml-base.en.bin -f "$work/whisper.wav" \
   -l en -t 8 -oj -osrt -of "$work/transcript/recording" --no-prints
 ```
 
-The setup script performs a real one-second Metal probe before it declares the toolchain ready. If a later GPU run fails, use `"$WHISPER_CLI" -ng` with the same resolved model and complete the transcript; do not switch to another binary or treat the model as missing.
+For Apple Silicon, prefer a local `whisper.cpp` build with `-DGGML_METAL=ON` if the packaged CLI does not initialize Metal. Test a short `-d 10000` probe in the user's Terminal before using it for a full transcript.
 
 Create audio pause candidates at a *calibrated* noise threshold. Start with `-45 dB`, then compare the candidates with the transcript and source. Do not hard-code a threshold from a different recording.
 
@@ -78,7 +73,7 @@ Never let a silent interval cut through a protected speech range. Merge overlapp
 
 ## 4. Review the screen, not just a global motion score
 
-Whole-frame 1 fps differences are insufficient for coding tutorials: a static editor, terminal output, or facecam can have low motion while instruction continues. Use the included FFmpeg `contact-sheet.sh` script below for every screen-review frame set.
+Whole-frame 1 fps differences are insufficient for coding tutorials: a static editor, terminal output, or facecam can have low motion while instruction continues.
 
 Make a contact sheet for every ambiguous candidate and for the densest cut region. This helper samples twice per second and creates a 5 by 4 sheet:
 
@@ -96,8 +91,6 @@ ffmpeg -y -ss 1200 -t 40 -i "$video" \
 ```
 
 Look for code changes, cursor/terminal input, command output, page state changes, and loading completion. A low score is only a review trigger, never sufficient evidence to cut.
-
-Finish the review pass before returning: make any additional contact sheets needed to classify the candidate audit, create the cut manifest, render, and verify. The existence of many candidates is not a reason to return an analysis-only result.
 
 If the user reports a bad time in an export, map export time back through the retained source ranges from the manifest, then inspect the source contact sheet and surrounding transcript. Rebuild the output from source after correcting the manifest.
 
@@ -146,4 +139,4 @@ ffmpeg -hide_banner -i "$work/edited.mp4" -map 0:a:0 \
   -af "silencedetect=noise=-45dB:d=0.8" -f null - 2> "$work/edited-silence.log"
 ```
 
-Deliver the MP4, the source-timestamp removal report, the candidate audit, and the transcript. State the output duration, total time removed, normalization target, and any content cuts. Report the count and total duration of remaining pauses at or above 0.8 seconds, and identify every remaining pause longer than 1.2 seconds as protected or deliberately retained. Do not call an export complete, conservative, or ready for handoff when any candidate remains unclassified; continue review and render from the original source. A partial analysis is not a final result when the source is decodable and CPU transcription is viable. Keep the original intact.
+Deliver the MP4, the source-timestamp removal report, and the transcript. State the output duration, total time removed, normalization target, and any content cuts. Report the count and total duration of remaining pauses at or above 0.8 seconds, and identify every remaining pause longer than 1.2 seconds as protected or deliberately retained. Keep the original intact.
