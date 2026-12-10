@@ -38,7 +38,7 @@ whisper-cli -m /absolute/path/ggml-base.en.bin -f "$work/whisper.wav" \
   -l en -t 8 -oj -osrt -of "$work/transcript/recording" --no-prints
 ```
 
-For Apple Silicon, prefer a local `whisper.cpp` build with `-DGGML_METAL=ON` if the packaged CLI does not initialize Metal. Test a short `-d 10000` probe in the user's Terminal before using it for a full transcript.
+For Apple Silicon, try GPU mode first. If it fails to initialize Metal/GGML but CPU mode works, immediately rerun with `-ng` and wait for a successful exit plus both transcript outputs before proceeding. The model file is shared by GPU and CPU; a GPU failure is not evidence that the model is missing. Prefer a local `whisper.cpp` build with `-DGGML_METAL=ON` only when acceleration is worth repairing; CPU transcription remains a valid completion path.
 
 Create audio pause candidates at a *calibrated* noise threshold. Start with `-45 dB`, then compare the candidates with the transcript and source. Do not hard-code a threshold from a different recording.
 
@@ -75,7 +75,7 @@ Never let a silent interval cut through a protected speech range. Merge overlapp
 
 Whole-frame 1 fps differences are insufficient for coding tutorials: a static editor, terminal output, or facecam can have low motion while instruction continues.
 
-Make a contact sheet for every ambiguous candidate and for the densest cut region. This helper samples twice per second and creates a 5 by 4 sheet:
+Make a contact sheet for every ambiguous candidate and for the densest cut region. This helper samples twice per second and creates a 5 by 4 sheet. Do not create one JPEG per pause or per source frame: that is slower to review, wastes storage, and is not a contact sheet.
 
 ```zsh
 "/absolute/path/to/video-tutorial-editing/scripts/contact-sheet.sh" \
@@ -139,4 +139,4 @@ ffmpeg -hide_banner -i "$work/edited.mp4" -map 0:a:0 \
   -af "silencedetect=noise=-45dB:d=0.8" -f null - 2> "$work/edited-silence.log"
 ```
 
-Deliver the MP4, the source-timestamp removal report, the candidate audit, and the transcript. State the output duration, total time removed, normalization target, and any content cuts. Report the count and total duration of remaining pauses at or above 0.8 seconds, and identify every remaining pause longer than 1.2 seconds as protected or deliberately retained. Do not call an export complete, conservative, or ready for handoff when any candidate remains unclassified; continue review and render from the original source. Keep the original intact.
+Deliver the MP4, the source-timestamp removal report, the candidate audit, and the transcript. State the output duration, total time removed, normalization target, and any content cuts. Report the count and total duration of remaining pauses at or above 0.8 seconds, and identify every remaining pause longer than 1.2 seconds as protected or deliberately retained. Do not call an export complete, conservative, or ready for handoff when any candidate remains unclassified; continue review and render from the original source. A partial analysis is not a final result when the source is decodable and CPU transcription is viable. Keep the original intact.

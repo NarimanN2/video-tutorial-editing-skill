@@ -16,6 +16,7 @@ Read [the concrete workflow](references/ffmpeg-whisper-workflow.md) before perfo
 - Before analysis, create one explicit target folder for the edit. Put every derived artifact there—the transcript, contact sheets, manifests, reports, logs, and final export. Never place generated files beside or over the source recording.
 - Inspect stream metadata, duration, and audio levels before editing. Never overwrite the source.
 - Transcribe the complete recording with Whisper when speech cleanup or repetition removal is requested. Treat transcript timestamps as useful evidence, not exact word-cut boundaries unless word-level timing is available.
+- A Whisper GPU/Metal initialization failure is not a transcription failure when CPU mode is available. Run the CPU fallback to completion, verify that its SRT/JSON exists, and continue the edit. Do not hand off a partial analysis solely because acceleration is unavailable.
 - Use Auto-Editor as a fast pacing baseline. Do not accept its default audio-only cuts wholesale for a coding tutorial; audit its proposed reduction against protected screen activity and explain any material deviation.
 - If a required local tool fails, diagnose the failure before substituting or skipping it. Check linkage, hardware backend availability, model files, permissions, and whether the agent sandbox differs from the user's Terminal. Ask the user for a precise command when only their environment can exercise the missing capability.
 
@@ -29,7 +30,7 @@ Classify each candidate interval using all available evidence:
 
 Only shorten idle intervals by default. Do not cut a segment solely because its audio is quiet, or solely because a whole-frame motion score is low. Quiet narration, static code, terminal output, and a facecam can all defeat those tests.
 
-For screen recordings, compare higher-frequency frames and prioritize the editor/terminal/browser region over the facecam. When a candidate is ambiguous, save representative source frames or a contact sheet and inspect it before cutting. A static screen may still be instructional if code, output, or a meaningful UI state is being discussed.
+For screen recordings, compare higher-frequency frames and prioritize the editor/terminal/browser region over the facecam. When a candidate is ambiguous, save a representative contact sheet and inspect it before cutting. Do not extract a full-recording set of individual still frames; contact sheets are a targeted review aid. A static screen may still be instructional if code, output, or a meaningful UI state is being discussed.
 
 Use the transcript to protect explanatory speech ranges. For repeated retakes, retain the strongest delivery: complete explanation, cleanest wording, stable screen context, and no lost demonstration. Remove filler or repeated speech only when the redundancy is clear and the cut has safe source boundaries. Never infer that a transcription hallucination during quiet audio is spoken content.
 
