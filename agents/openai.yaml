@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video Tutorial Editing"
+  short_description: "Edit coding tutorials without losing instruction"
+  default_prompt: "Use $video-tutorial-editing to edit this screen-recorded coding tutorial while preserving demonstrations and narration."
