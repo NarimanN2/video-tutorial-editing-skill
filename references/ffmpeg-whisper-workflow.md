@@ -78,7 +78,7 @@ Never let a silent interval cut through a protected speech range. Merge overlapp
 
 ## 4. Review the screen, not just a global motion score
 
-Whole-frame 1 fps differences are insufficient for coding tutorials: a static editor, terminal output, or facecam can have low motion while instruction continues.
+Whole-frame 1 fps differences are insufficient for coding tutorials: a static editor, terminal output, or facecam can have low motion while instruction continues. FFmpeg is the required review tool. OpenCV/Python image libraries are optional: never probe for, install, or make `cv2` a prerequisite. If they are unavailable, create the FFmpeg contact sheets below and continue.
 
 Make a contact sheet for every ambiguous candidate and for the densest cut region. This helper samples twice per second and creates a 5 by 4 sheet. Do not create one JPEG per pause or per source frame: that is slower to review, wastes storage, and is not a contact sheet.
 
@@ -95,7 +95,7 @@ ffmpeg -y -ss 1200 -t 40 -i "$video" \
   -frames:v 1 -update 1 "$work/source-20m-code-contact.jpg"
 ```
 
-Look for code changes, cursor/terminal input, command output, page state changes, and loading completion. A low score is only a review trigger, never sufficient evidence to cut.
+Look for code changes, cursor/terminal input, command output, page state changes, and loading completion. Batch nearby candidates into a shared source-time region/contact sheet; do not require one manual frame extraction per candidate. A low score is only a review trigger, never sufficient evidence to cut. If a batch remains ambiguous, mark its candidates protected and proceed to render; do not return an unfinished analysis.
 
 If the user reports a bad time in an export, map export time back through the retained source ranges from the manifest, then inspect the source contact sheet and surrounding transcript. Rebuild the output from source after correcting the manifest.
 

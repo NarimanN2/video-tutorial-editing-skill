@@ -21,6 +21,7 @@ Use the skill-owned Whisper toolchain, never whichever `whisper-cli` happens to 
 - A Whisper GPU/Metal initialization failure is not a transcription failure when CPU mode is available. Run the CPU fallback to completion, verify that its SRT/JSON exists, and continue the edit. Do not hand off a partial analysis solely because acceleration is unavailable.
 - Use Auto-Editor as a fast pacing baseline. Do not accept its default audio-only cuts wholesale for a coding tutorial; audit its proposed reduction against protected screen activity and explain any material deviation.
 - If a required local tool fails, diagnose the failure before substituting or skipping it. Check linkage, hardware backend availability, model files, permissions, and whether the agent sandbox differs from the user's Terminal. Ask the user for a precise command when only their environment can exercise the missing capability.
+- OpenCV/Python visual libraries are optional and must never block an edit. Do not probe for or install `cv2` as a prerequisite. Use FFmpeg contact sheets for screen review when needed, then continue to render and verify the MP4.
 
 ## Build the edit from multiple signals
 
@@ -40,7 +41,7 @@ Use the transcript to protect explanatory speech ranges. For repeated retakes, r
 
 Aim for a fast-paced tutorial: inspect every calibrated pause of 0.8 seconds or longer. Shorten its idle middle to retain roughly 0.3 seconds of natural pause at a join, unless narration, typing, command execution/output, result inspection, or a meaningful UI transition protects it. Every candidate must be resolved as `cut` or `protected` before final handoff; `uncertain` is a review state, not a final classification. Automated motion analysis only selects candidates for review—it does not establish that an interval is idle. Never trade away narrated instruction, silent typing, command execution, result inspection, or a meaningful UI transition merely to make the timeline shorter.
 
-Before rendering, review contact sheets for the most heavily edited portions and map proposed output-time cuts back to source time. Use speech protection and visual review to make the edit fast without mechanically indiscriminate cuts.
+Before rendering, review contact sheets for the most heavily edited portions and map proposed output-time cuts back to source time. Batch candidates into time regions rather than reviewing one image per pause. Use speech protection and visual review to make the edit fast without mechanically indiscriminate cuts. A large candidate count or unavailable optional library is never a reason to return analysis without rendering: resolve ambiguous candidates as protected, then render the completed edit.
 
 If a user reports a bad region by output timestamp, first map it back to the source timeline, inspect the removal manifest and surrounding source frames, and identify whether the fault came from audio gating, transcript interpretation, visual scoring, or cut merging. Rebuild from the source rather than patching a damaged export.
 
