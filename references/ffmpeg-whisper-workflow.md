@@ -97,6 +97,8 @@ ffmpeg -y -ss 1200 -t 40 -i "$video" \
 
 Look for code changes, cursor/terminal input, command output, page state changes, and loading completion. A low score is only a review trigger, never sufficient evidence to cut.
 
+Finish the review pass before returning: make any additional contact sheets needed to classify the candidate audit, create the cut manifest, render, and verify. The existence of many candidates is not a reason to return an analysis-only result.
+
 If the user reports a bad time in an export, map export time back through the retained source ranges from the manifest, then inspect the source contact sheet and surrounding transcript. Rebuild the output from source after correcting the manifest.
 
 ## 5. Render from retained source ranges

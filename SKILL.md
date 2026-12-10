@@ -43,6 +43,8 @@ Aim for a fast-paced tutorial: inspect every calibrated pause of 0.8 seconds or 
 
 Before rendering, review contact sheets for the most heavily edited portions and map proposed output-time cuts back to source time. Use speech protection and visual review to make the edit fast without mechanically indiscriminate cuts.
 
+The completion condition is a verified MP4, not a transcript, candidate list, or contact-sheet folder. Treat contact sheets as one bounded review pass: create and inspect any additional sheets needed to resolve the audit, make the cut manifest, then render. Never end an edit invocation by saying candidates still need review when the source, transcript, FFmpeg, and contact sheets are available.
+
 If a user reports a bad region by output timestamp, first map it back to the source timeline, inspect the removal manifest and surrounding source frames, and identify whether the fault came from audio gating, transcript interpretation, visual scoring, or cut merging. Rebuild from the source rather than patching a damaged export.
 
 ## Render and hand off
