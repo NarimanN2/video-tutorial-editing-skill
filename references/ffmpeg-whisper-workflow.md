@@ -1,10 +1,10 @@
 # FFmpeg, Auto-Editor, and Whisper workflow
 
-Use this workflow for a screen-recorded coding tutorial. Work from the original source at every stage; never cut an existing export.
+Use this workflow for a screen-recorded coding tutorial. Work from the original source at every stage; never cut an existing export. Each invocation must build a fresh candidate audit, cut manifest, and render from that source. A prior export, transcript, manifest, or matching source hash may be used only as comparison evidence; never reuse it as the final deliverable unless the user explicitly asks to resume or review that exact edit.
 
 ## 1. Preflight and tools
 
-Set paths rather than relying on a working-directory convention. Create one explicit target folder and write every derived artifact there; do not put outputs beside the source recording:
+Set paths rather than relying on a working-directory convention. Create one explicit target folder and write every derived artifact there; do not put outputs beside the source recording. If the requested target already contains an edit, create a new uniquely named target unless the user explicitly asks to resume it:
 
 ```zsh
 video="/absolute/path/recording.mp4"
@@ -59,7 +59,7 @@ start,end,kind,reason,evidence,confidence,protected_visual
 1313.392,1319.759,idle,no speech and no instructional change,source contact sheet,high,no
 ```
 
-Each candidate must be classified before cutting. The default decision is **keep**; a cut requires high-confidence evidence from the relevant signals, rather than an absence of proof that it matters:
+Each candidate must be classified before cutting. Maintain a candidate audit that records every calibrated pause as `cut` or `protected`, including evidence for protected intervals. The removal manifest records only actual cuts. `uncertain` is a temporary review state: inspect it more closely and resolve it before final handoff.
 
 | Classification | Action |
 |---|---|
@@ -69,7 +69,7 @@ Each candidate must be classified before cutting. The default decision is **keep
 | Clear duplicate/restart | Compare both takes and retain the best version: complete wording, clearest delivery, and intact screen context. Cut the other take only when no instruction is lost. |
 | Ambiguous | Review frames and transcript; keep it if confidence is not high. Do not cut automatically. |
 
-Never let a silent interval cut through a protected speech range. Merge overlapping planned cuts before rendering. Do not merge across retained instructional speech just because the visual-motion score is low. A pause that is merely short is not protected by default; protect it only when the transcript or screen evidence establishes instructional value.
+Never let a silent interval cut through a protected speech range. Merge overlapping planned cuts before rendering. Do not merge across retained instructional speech just because the visual-motion score is low. A pause that is merely short is not protected by default; protect it only when the transcript or screen evidence establishes instructional value. Automated frame-difference or motion scoring is a triage signal only; it cannot by itself classify an interval as idle or protected.
 
 ## 4. Review the screen, not just a global motion score
 
@@ -139,4 +139,4 @@ ffmpeg -hide_banner -i "$work/edited.mp4" -map 0:a:0 \
   -af "silencedetect=noise=-45dB:d=0.8" -f null - 2> "$work/edited-silence.log"
 ```
 
-Deliver the MP4, the source-timestamp removal report, and the transcript. State the output duration, total time removed, normalization target, and any content cuts. Report the count and total duration of remaining pauses at or above 0.8 seconds, and identify every remaining pause longer than 1.2 seconds as protected or deliberately retained. Keep the original intact.
+Deliver the MP4, the source-timestamp removal report, the candidate audit, and the transcript. State the output duration, total time removed, normalization target, and any content cuts. Report the count and total duration of remaining pauses at or above 0.8 seconds, and identify every remaining pause longer than 1.2 seconds as protected or deliberately retained. Do not call an export complete, conservative, or ready for handoff when any candidate remains unclassified; continue review and render from the original source. Keep the original intact.

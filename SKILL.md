@@ -7,6 +7,8 @@ description: Edit screen-recorded coding tutorials with FFmpeg, Auto-Editor, and
 
 Produce a watchable tutorial, not merely the shortest timeline. The primary edit is to replace repetitive retakes with their strongest version and remove as much genuine idle silence as the evidence supports. Preserve the original file and make every output/report traceable to source timestamps.
 
+The default deliverable is a complete fast-paced edit. Produce a conservative first pass only when the user explicitly requests one; do not hand off an incomplete pass as the final edit.
+
 Read [the concrete workflow](references/ffmpeg-whisper-workflow.md) before performing an edit. It contains the commands, cut-manifest shape, review process, render path, and validation checks.
 
 ## Establish reliable inputs first
@@ -33,7 +35,7 @@ Use the transcript to protect explanatory speech ranges. For repeated retakes, r
 
 ## Pacing
 
-Aim for a fast-paced tutorial: inspect every calibrated pause of 0.8 seconds or longer. Shorten its idle middle to retain roughly 0.3 seconds of natural pause at a join, unless narration, typing, command execution/output, result inspection, or a meaningful UI transition protects it. Cut only at high confidence, established by transcript, audio, and frame evidence together. When ambiguity concerns useful instruction, keep the material; do not retain an otherwise idle pause merely because it is short. Never trade away narrated instruction, silent typing, command execution, result inspection, or a meaningful UI transition merely to make the timeline shorter.
+Aim for a fast-paced tutorial: inspect every calibrated pause of 0.8 seconds or longer. Shorten its idle middle to retain roughly 0.3 seconds of natural pause at a join, unless narration, typing, command execution/output, result inspection, or a meaningful UI transition protects it. Every candidate must be resolved as `cut` or `protected` before final handoff; `uncertain` is a review state, not a final classification. Automated motion analysis only selects candidates for review—it does not establish that an interval is idle. Never trade away narrated instruction, silent typing, command execution, result inspection, or a meaningful UI transition merely to make the timeline shorter.
 
 Before rendering, review contact sheets for the most heavily edited portions and map proposed output-time cuts back to source time. Use speech protection and visual review to make the edit fast without mechanically indiscriminate cuts.
 
