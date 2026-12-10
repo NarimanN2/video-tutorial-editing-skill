@@ -28,13 +28,18 @@ If Auto-Editor or Whisper fails, inspect the failure before proceeding: binary l
 
 ## 2. Transcribe and detect pause candidates
 
+Choose one existing local Whisper model before creating the transcript. Resolve its absolute path (for example, a user-maintained `models/` folder beside the recordings), record it in the target's `tooling.txt`, and verify it is non-empty. Never let a tool download a model implicitly or copy one into the edit target. If no local model is available, stop and ask before downloading one.
+
 Create a mono 16 kHz WAV for Whisper.cpp:
 
 ```zsh
+model="/absolute/path/to/ggml-base.en.bin"
+test -s "$model" || { echo "Missing Whisper model: $model" >&2; exit 1; }
+
 ffmpeg -y -hide_banner -i "$video" -map 0:a:0 -ac 1 -ar 16000 \
   -c:a pcm_s16le "$work/whisper.wav"
 
-whisper-cli -m /absolute/path/ggml-base.en.bin -f "$work/whisper.wav" \
+whisper-cli -m "$model" -f "$work/whisper.wav" \
   -l en -t 8 -oj -osrt -of "$work/transcript/recording" --no-prints
 ```
 
