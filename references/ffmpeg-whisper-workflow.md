@@ -78,7 +78,7 @@ Never let a silent interval cut through a protected speech range. Merge overlapp
 
 ## 4. Review the screen, not just a global motion score
 
-Whole-frame 1 fps differences are insufficient for coding tutorials: a static editor, terminal output, or facecam can have low motion while instruction continues. FFmpeg is the required review tool. OpenCV/Python image libraries are optional: never probe for, install, or make `cv2` a prerequisite. If they are unavailable, create the FFmpeg contact sheets below and continue.
+Whole-frame 1 fps differences are insufficient for coding tutorials: a static editor, terminal output, or facecam can have low motion while instruction continues. Use the included FFmpeg `contact-sheet.sh` script below for every screen-review frame set.
 
 Make a contact sheet for every ambiguous candidate and for the densest cut region. This helper samples twice per second and creates a 5 by 4 sheet:
 

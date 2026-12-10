@@ -21,7 +21,7 @@ Use the skill-owned Whisper toolchain, never whichever `whisper-cli` happens to 
 - A Whisper GPU/Metal initialization failure is not a transcription failure when CPU mode is available. Run the CPU fallback to completion, verify that its SRT/JSON exists, and continue the edit. Do not hand off a partial analysis solely because acceleration is unavailable.
 - Use Auto-Editor as a fast pacing baseline. Do not accept its default audio-only cuts wholesale for a coding tutorial; audit its proposed reduction against protected screen activity and explain any material deviation.
 - If a required local tool fails, diagnose the failure before substituting or skipping it. Check linkage, hardware backend availability, model files, permissions, and whether the agent sandbox differs from the user's Terminal. Ask the user for a precise command when only their environment can exercise the missing capability.
-- OpenCV/Python visual libraries are optional and must never block an edit. Do not probe for or install `cv2` as a prerequisite. Use FFmpeg contact sheets for screen review when needed, then continue to render and verify the MP4.
+- Use the included `scripts/contact-sheet.sh` (FFmpeg) for screen review. Run it for ambiguous candidates, then continue to render and verify the MP4.
 
 ## Build the edit from multiple signals
 
