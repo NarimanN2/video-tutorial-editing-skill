@@ -28,22 +28,22 @@ If Auto-Editor or Whisper fails, inspect the failure before proceeding: binary l
 
 ## 2. Transcribe and detect pause candidates
 
-Choose one existing local Whisper model before creating the transcript. Resolve its absolute path (for example, a user-maintained `models/` folder beside the recordings), record it in the target's `tooling.txt`, and verify it is non-empty. Never let a tool download a model implicitly or copy one into the edit target. If no local model is available, stop and ask before downloading one.
+Resolve the skill-owned binary and model before creating the transcript. On first use, ask the user before running `scripts/setup-whisper.sh`, which downloads the model and builds a pinned Metal-enabled Whisper.cpp under the skill's `.tools/` directory. Later runs must use `scripts/resolve-whisper.sh`; never use `whisper-cli` from `PATH`, infer tools from the current folder, or copy/download a model into the edit target. Record the resolved paths in `$work/tooling.txt`.
 
 Create a mono 16 kHz WAV for Whisper.cpp:
 
 ```zsh
-model="/absolute/path/to/ggml-base.en.bin"
-test -s "$model" || { echo "Missing Whisper model: $model" >&2; exit 1; }
+eval "$(/absolute/path/to/video-tutorial-editing/scripts/resolve-whisper.sh)"
+print -r -- "whisper_cli=$WHISPER_CLI\nwhisper_model=$WHISPER_MODEL" > "$work/tooling.txt"
 
 ffmpeg -y -hide_banner -i "$video" -map 0:a:0 -ac 1 -ar 16000 \
   -c:a pcm_s16le "$work/whisper.wav"
 
-whisper-cli -m "$model" -f "$work/whisper.wav" \
+"$WHISPER_CLI" -m "$WHISPER_MODEL" -f "$work/whisper.wav" \
   -l en -t 8 -oj -osrt -of "$work/transcript/recording" --no-prints
 ```
 
-For Apple Silicon, try GPU mode first. If it fails to initialize Metal/GGML but CPU mode works, immediately rerun with `-ng` and wait for a successful exit plus both transcript outputs before proceeding. The model file is shared by GPU and CPU; a GPU failure is not evidence that the model is missing. Prefer a local `whisper.cpp` build with `-DGGML_METAL=ON` only when acceleration is worth repairing; CPU transcription remains a valid completion path.
+The setup script performs a real one-second Metal probe before it declares the toolchain ready. If a later GPU run fails, use `"$WHISPER_CLI" -ng` with the same resolved model and complete the transcript; do not switch to another binary or treat the model as missing.
 
 Create audio pause candidates at a *calibrated* noise threshold. Start with `-45 dB`, then compare the candidates with the transcript and source. Do not hard-code a threshold from a different recording.
 

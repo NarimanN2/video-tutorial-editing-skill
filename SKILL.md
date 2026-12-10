@@ -11,6 +11,8 @@ The default deliverable is a complete fast-paced edit. Produce a conservative fi
 
 Read [the concrete workflow](references/ffmpeg-whisper-workflow.md) before performing an edit. It contains the commands, cut-manifest shape, review process, render path, and validation checks.
 
+Use the skill-owned Whisper toolchain, never whichever `whisper-cli` happens to be on `PATH`. On first use, run `scripts/setup-whisper.sh` after the user approves its model download and build. It installs the pinned binary and model in this skill's `.tools/` folder; later edits resolve them with `scripts/resolve-whisper.sh` regardless of the video folder.
+
 ## Establish reliable inputs first
 
 - Before analysis, create one explicit target folder for the edit. Put every derived artifact there—the transcript, contact sheets, manifests, reports, logs, and final export. Never place generated files beside or over the source recording.
